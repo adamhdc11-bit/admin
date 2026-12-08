@@ -1,0 +1,2197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f4f0">
+  <title>Windows-style Desktop Demo</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #20251f;
+      background: #f5f4f0;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      --muted: #777c73;
+      --line: #e7e7e0;
+      --green: #376d4e;
+      --green-dark: #2d5a40;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 32px 20px;
+      background:
+        radial-gradient(ellipse at 12% 12%, rgba(216, 225, 203, .45), transparent 34%),
+        radial-gradient(ellipse at 92% 84%, rgba(236, 219, 194, .36), transparent 32%),
+        #f5f4f0;
+    }
+
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+
+    .page {
+      width: min(100%, 1040px);
+      min-height: 650px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      overflow: hidden;
+      border: 1px solid rgba(32, 37, 31, .06);
+      border-radius: 28px;
+      background: #fff;
+      box-shadow: 0 28px 80px rgba(37, 43, 34, .12);
+    }
+
+    .story {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 650px;
+      overflow: hidden;
+      padding: 38px 42px;
+      color: #f8f8f2;
+      background:
+        radial-gradient(ellipse at 82% 18%, rgba(155, 181, 137, .28), transparent 33%),
+        linear-gradient(150deg, #253b30 0%, #1c3028 58%, #17271f 100%);
+    }
+
+    .story::before, .story::after {
+      position: absolute;
+      content: "";
+      pointer-events: none;
+      border: 1px solid rgba(227, 238, 215, .11);
+      border-radius: 50%;
+    }
+
+    .story::before {
+      width: 410px;
+      height: 410px;
+      right: -200px;
+      top: 105px;
+    }
+
+    .story::after {
+      width: 300px;
+      height: 300px;
+      right: -145px;
+      top: 160px;
+    }
+
+    .brand, .story-copy, .story-foot { position: relative; z-index: 1; }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      width: fit-content;
+      color: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -.03em;
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 31px;
+      height: 31px;
+      place-items: center;
+      border: 1px solid rgba(255,255,255,.32);
+      border-radius: 10px;
+      color: #e0ead3;
+    }
+
+    .story-copy { max-width: 390px; margin-top: 40px; }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 22px;
+      color: #c4d2bb;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      width: 20px;
+      height: 1px;
+      content: "";
+      background: #adc499;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(42px, 5vw, 58px);
+      font-weight: 400;
+      letter-spacing: -.055em;
+      line-height: 1.04;
+    }
+
+    .story-copy > p:last-child {
+      max-width: 330px;
+      margin: 22px 0 0;
+      color: #c0c9bd;
+      font-size: 15px;
+      line-height: 1.75;
+    }
+
+    .quote {
+      max-width: 340px;
+      margin: 0 0 19px;
+      color: #e8ede2;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 18px;
+      line-height: 1.55;
+    }
+
+    .quote-by {
+      margin: 0;
+      color: #aab9a5;
+      font-size: 12px;
+    }
+
+    .form-side {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 54px clamp(28px, 5vw, 66px);
+    }
+
+    .form-wrap { width: min(100%, 375px); }
+
+    .form-heading { margin-bottom: 30px; }
+
+    .form-heading h2 {
+      margin: 0 0 8px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 34px;
+      font-weight: 400;
+      letter-spacing: -.045em;
+    }
+
+    .form-heading p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .form-heading a, .terms a, .login a {
+      color: var(--green);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .form-heading a:hover, .terms a:hover, .login a:hover { text-decoration: underline; }
+
+    .field { margin-bottom: 19px; }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: #363b34;
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .input-wrap { position: relative; }
+
+    input[type="text"], input[type="email"], input[type="password"] {
+      width: 100%;
+      height: 48px;
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      outline: none;
+      color: #20251f;
+      background: #fff;
+      font-size: 13px;
+      transition: border-color .18s, box-shadow .18s;
+    }
+
+    input::placeholder { color: #a4a79f; }
+
+    input:focus {
+      border-color: #7a9a7e;
+      box-shadow: 0 0 0 3px rgba(83, 129, 89, .12);
+    }
+
+    input[aria-invalid="true"] { border-color: #bd5b51; }
+
+    .password-input { padding-right: 72px !important; }
+
+    .toggle-password {
+      position: absolute;
+      top: 50%;
+      right: 12px;
+      padding: 5px;
+      transform: translateY(-50%);
+      border: 0;
+      color: #687066;
+      background: transparent;
+      font-size: 11px;
+      font-weight: 650;
+    }
+
+    .toggle-password:hover { color: var(--green-dark); }
+
+    .strength {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .strength-bars { display: flex; flex: 1; gap: 4px; }
+
+    .strength-bars span {
+      height: 3px;
+      flex: 1;
+      border-radius: 4px;
+      background: #e9e9e3;
+      transition: background .2s;
+    }
+
+    .strength[data-level="1"] .strength-bars span:nth-child(-n+1) { background: #cd655b; }
+    .strength[data-level="2"] .strength-bars span:nth-child(-n+2) { background: #d6a64f; }
+    .strength[data-level="3"] .strength-bars span:nth-child(-n+3) { background: #89a968; }
+    .strength[data-level="4"] .strength-bars span { background: #4c8059; }
+
+    .terms {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 4px 0 21px;
+      color: #777c73;
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .terms input {
+      width: 15px;
+      height: 15px;
+      flex: 0 0 auto;
+      margin: 1px 0 0;
+      accent-color: var(--green);
+    }
+
+    .submit {
+      width: 100%;
+      height: 49px;
+      border: 0;
+      border-radius: 10px;
+      color: #fff;
+      background: var(--green);
+      font-size: 13px;
+      font-weight: 650;
+      transition: background .18s, transform .18s;
+    }
+
+    .submit:hover { transform: translateY(-1px); background: var(--green-dark); }
+    .submit:disabled, .secondary:disabled { cursor: wait; opacity: .7; }
+    .submit:focus-visible, .toggle-password:focus-visible, a:focus-visible {
+      outline: 3px solid rgba(83, 129, 89, .32);
+      outline-offset: 3px;
+    }
+
+    .message {
+      min-height: 18px;
+      margin: 10px 0 0;
+      color: #a4443c;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .message.success { color: var(--green-dark); }
+
+    .login {
+      margin: 19px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    [hidden] { display: none !important; }
+
+    .view { width: 100%; }
+
+    .admin-card {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fbfcfa;
+      padding: 20px;
+    }
+
+    .admin-account {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .avatar {
+      display: grid;
+      width: 44px;
+      height: 44px;
+      flex: 0 0 auto;
+      place-items: center;
+      border-radius: 50%;
+      color: #fff;
+      background: var(--green);
+      font-weight: 700;
+    }
+
+    .account-name {
+      margin: 0;
+      color: #20251f;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .account-meta {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 14px 0;
+      color: #5f665b;
+      font-size: 12px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--green-dark);
+      font-weight: 700;
+    }
+
+    .status-badge::before {
+      width: 8px;
+      height: 8px;
+      content: "";
+      border-radius: 50%;
+      background: #6f9d73;
+    }
+
+    .admin-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .secondary {
+      height: 49px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: #485045;
+      background: #fff;
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .secondary:hover { border-color: #bbc8b8; background: #f8faf7; }
+
+    .lock-screen {
+      position: fixed;
+      z-index: 20;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 50% 30%, rgba(255, 255, 255, .12), transparent 24%),
+        #17271f;
+    }
+
+    .lock-card {
+      width: min(100%, 360px);
+      border: 1px solid rgba(255, 255, 255, .12);
+      border-radius: 18px;
+      color: #fff;
+      background: rgba(255, 255, 255, .08);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, .24);
+      padding: 28px;
+      backdrop-filter: blur(12px);
+    }
+
+    .lock-card h2 {
+      margin: 12px 0 6px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 30px;
+      font-weight: 400;
+    }
+
+    .lock-card p {
+      margin: 0 0 20px;
+      color: #c5d0c0;
+      font-size: 13px;
+    }
+
+    .lock-card label { color: #e9eee5; }
+
+    .lock-card input {
+      width: 100%;
+      height: 48px;
+      margin-bottom: 12px;
+      border: 1px solid rgba(255, 255, 255, .18);
+      border-radius: 10px;
+      outline: none;
+      color: #fff;
+      background: rgba(255, 255, 255, .08);
+      padding: 0 14px;
+    }
+
+    .lock-card input:focus { border-color: #a8bd9f; }
+    .lock-card .message { color: #ffc3ba; }
+
+    .lock-card .lock-avatar {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto;
+      background: #dce5d5;
+      color: #274231;
+      font-size: 18px;
+    }
+
+    .role-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 18px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: #f7f8f5;
+      padding: 5px;
+    }
+
+    .role-button {
+      height: 38px;
+      border: 0;
+      border-radius: 8px;
+      color: #687066;
+      background: transparent;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .role-button.active {
+      color: #fff;
+      background: var(--green);
+      box-shadow: 0 4px 12px rgba(55, 109, 78, .18);
+    }
+
+    .demo-note {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    .admin-wide { width: min(100%, 440px); }
+
+    .user-list {
+      margin: 14px 0;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .user-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 10px;
+      min-height: 58px;
+      border-bottom: 1px solid var(--line);
+      padding: 9px 12px;
+    }
+
+    .user-row:last-child { border-bottom: 0; }
+
+    .user-row strong {
+      display: block;
+      font-size: 12px;
+    }
+
+    .user-row span {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .mini-button {
+      min-width: 72px;
+      height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--green-dark);
+      background: #fff;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .mini-button:disabled {
+      cursor: default;
+      color: #9a9f96;
+      background: #f4f4ef;
+    }
+
+    .desktop {
+      position: fixed;
+      z-index: 15;
+      inset: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 68% 48%, rgba(119, 190, 219, .52), transparent 31%),
+        radial-gradient(ellipse at 72% 54%, rgba(83, 106, 199, .62), transparent 42%),
+        linear-gradient(135deg, #101c3a, #172c5d 55%, #1b2342);
+      transition: background .25s;
+    }
+
+    .desktop[data-wallpaper="forest"] {
+      background:
+        radial-gradient(ellipse at 68% 48%, rgba(139, 190, 137, .45), transparent 31%),
+        radial-gradient(ellipse at 72% 54%, rgba(60, 120, 87, .62), transparent 42%),
+        linear-gradient(135deg, #12251d, #244b39 55%, #162a24);
+    }
+
+    .desktop[data-wallpaper="sunset"] {
+      background:
+        radial-gradient(ellipse at 68% 48%, rgba(255, 195, 141, .56), transparent 31%),
+        radial-gradient(ellipse at 72% 54%, rgba(202, 103, 133, .62), transparent 42%),
+        linear-gradient(135deg, #34214c, #814b75 55%, #302345);
+    }
+
+    .desktop[data-wallpaper="windows12"] {
+      background:
+        linear-gradient(rgba(10, 14, 38, .08), rgba(10, 14, 38, .08)),
+        url("windows12-wallpaper.png") center / cover no-repeat;
+    }
+
+    .desktop-bar {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 30;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-top: 1px solid rgba(255, 255, 255, .2);
+      color: #172033;
+      background: rgba(245, 248, 255, .78);
+      padding: 0 12px;
+      backdrop-filter: blur(24px);
+    }
+
+    .desktop-icons {
+      display: grid;
+      width: 92px;
+      gap: 12px;
+      padding: 20px 12px;
+    }
+
+    .desktop-caption {
+      position: absolute;
+      right: 20px;
+      bottom: 82px;
+      color: rgba(255, 255, 255, .72);
+      font-size: 10px;
+      text-shadow: 0 1px 5px rgba(0, 0, 0, .35);
+    }
+
+    .desktop-icon {
+      width: 68px;
+      min-height: 76px;
+      display: grid;
+      justify-items: center;
+      align-content: start;
+      gap: 4px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 6px 3px;
+      color: #fff;
+      text-align: center;
+      text-shadow: 0 2px 5px rgba(0, 0, 0, .4);
+      font-size: 11px;
+      line-height: 1.3;
+      background: transparent;
+    }
+
+    .desktop-icon:hover, .desktop-icon:focus-visible {
+      border-color: rgba(255, 255, 255, .36);
+      background: rgba(255, 255, 255, .16);
+      outline: none;
+    }
+
+    .desktop-icon span {
+      display: grid;
+      width: 40px;
+      height: 40px;
+      place-items: center;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, .9);
+      color: #273550;
+      font-size: 21px;
+      text-shadow: none;
+    }
+
+    .taskbar-center, .taskbar-tray {
+      position: absolute;
+      top: 0;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .taskbar-center { left: 50%; transform: translateX(-50%); }
+    .taskbar-tray { right: 12px; }
+
+    .taskbar-button {
+      position: relative;
+      display: grid;
+      min-width: 42px;
+      height: 44px;
+      place-items: center;
+      border: 0;
+      border-radius: 9px;
+      color: #243049;
+      background: transparent;
+      font-size: 19px;
+      transition: background .15s, transform .15s;
+    }
+
+    .taskbar-button:hover, .taskbar-button:focus-visible, .taskbar-button.active {
+      outline: none;
+      background: rgba(255, 255, 255, .68);
+    }
+
+    .taskbar-button:active { transform: scale(.94); }
+    .taskbar-button.running::after {
+      position: absolute;
+      bottom: 2px;
+      width: 16px;
+      height: 3px;
+      border-radius: 3px;
+      content: "";
+      background: #537bc2;
+    }
+
+    .taskbar-search {
+      width: clamp(110px, 17vw, 220px);
+      height: 38px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid rgba(72, 90, 122, .16);
+      border-radius: 20px;
+      color: #657087;
+      background: rgba(255, 255, 255, .68);
+      padding: 0 12px;
+    }
+
+    .taskbar-search input {
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      color: #27334c;
+      background: transparent;
+      font-size: 12px;
+    }
+
+    .taskbar-search input::placeholder { color: #657087; }
+
+    .tray-button {
+      display: grid;
+      min-width: 48px;
+      height: 44px;
+      place-items: center;
+      border: 0;
+      border-radius: 8px;
+      color: #25314a;
+      background: transparent;
+      font-size: 11px;
+    }
+
+    .tray-button:hover { background: rgba(255, 255, 255, .65); }
+    .tray-clock { text-align: right; line-height: 1.45; }
+    .tray-clock span { display: block; font-size: 10px; }
+
+    .start-menu {
+      position: absolute;
+      z-index: 40;
+      bottom: 74px;
+      left: 50%;
+      width: min(540px, calc(100vw - 24px));
+      max-height: min(650px, calc(100vh - 92px));
+      overflow: auto;
+      transform: translateX(-50%);
+      border: 1px solid rgba(255, 255, 255, .7);
+      border-radius: 20px;
+      color: #202b42;
+      background: rgba(248, 250, 255, .94);
+      box-shadow: 0 24px 70px rgba(10, 22, 48, .3);
+      padding: 22px;
+      backdrop-filter: blur(28px);
+    }
+
+    .start-menu-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .start-menu-top strong { font-size: 14px; }
+    .start-menu-search { margin-bottom: 20px; }
+    .start-menu-search input {
+      width: 100%;
+      height: 40px;
+      border: 1px solid #dfe4ef;
+      border-radius: 10px;
+      background: #fff;
+      padding: 0 12px;
+    }
+
+    .start-apps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .start-app {
+      min-height: 78px;
+      display: grid;
+      justify-items: center;
+      align-content: center;
+      gap: 6px;
+      border: 0;
+      border-radius: 10px;
+      color: #26334b;
+      background: transparent;
+      font-size: 11px;
+    }
+
+    .start-app:hover { background: #e8edf7; }
+    .start-app span { font-size: 24px; }
+
+    .start-menu-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid #e4e8f0;
+      margin-top: 18px;
+      padding-top: 14px;
+    }
+
+    .window-layer { position: absolute; z-index: 10; inset: 0 0 64px; pointer-events: none; }
+
+    .app-window {
+      position: absolute;
+      top: 8%;
+      left: 50%;
+      width: min(760px, calc(100vw - 36px));
+      height: min(540px, calc(100% - 32px));
+      min-height: 260px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateX(-50%);
+      border: 1px solid rgba(255, 255, 255, .82);
+      border-radius: 14px;
+      color: #27334a;
+      background: rgba(250, 251, 254, .97);
+      box-shadow: 0 25px 80px rgba(7, 18, 40, .35);
+      pointer-events: auto;
+    }
+
+    .app-window.maximized {
+      top: 8px !important;
+      left: 8px !important;
+      width: calc(100% - 16px) !important;
+      height: calc(100% - 16px) !important;
+      transform: none !important;
+    }
+
+    .window-titlebar {
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #e8ebf1;
+      background: rgba(255, 255, 255, .86);
+      padding-left: 14px;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .window-title { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 650; }
+    .window-controls { height: 42px; display: flex; }
+    .window-control {
+      width: 44px;
+      border: 0;
+      color: #47546b;
+      background: transparent;
+      font-size: 13px;
+    }
+
+    .window-control:hover { background: #e9edf4; }
+    .window-control.close:hover { color: #fff; background: #d65050; }
+    .window-content { flex: 1; min-height: 0; overflow: auto; padding: 20px; }
+
+    .app-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: -20px -20px 18px;
+      border-bottom: 1px solid #e7eaf0;
+      background: #fff;
+      padding: 12px 16px;
+    }
+
+    .app-toolbar input, .app-input {
+      min-width: 0;
+      height: 36px;
+      flex: 1;
+      border: 1px solid #dfe4ec;
+      border-radius: 8px;
+      background: #fff;
+      padding: 0 10px;
+    }
+
+    .app-content-button {
+      min-height: 34px;
+      border: 1px solid #dfe4ec;
+      border-radius: 8px;
+      color: #33415b;
+      background: #fff;
+      padding: 0 12px;
+      font-size: 12px;
+    }
+
+    .app-content-button:hover { background: #f0f3f8; }
+    .file-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
+    .file-item {
+      min-height: 92px;
+      display: grid;
+      justify-items: center;
+      align-content: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      color: #33415b;
+      background: transparent;
+      font-size: 11px;
+    }
+
+    .file-item:hover { border-color: #d9e1ef; background: #eef2f8; }
+    .file-item span { font-size: 25px; }
+    .notes-area {
+      width: 100%;
+      height: 100%;
+      min-height: 260px;
+      resize: none;
+      border: 0;
+      outline: 0;
+      color: #29364d;
+      background: transparent;
+      font: 14px/1.7 ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    .calculator { width: min(320px, 100%); margin: 0 auto; }
+    .calculator-display {
+      width: 100%;
+      height: 74px;
+      margin-bottom: 12px;
+      border: 1px solid #dfe4ec;
+      border-radius: 10px;
+      color: #27334a;
+      background: #fff;
+      padding: 12px;
+      text-align: right;
+      font-size: 30px;
+    }
+
+    .calculator-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+    .calculator-keys button {
+      height: 48px;
+      border: 1px solid #e1e6ef;
+      border-radius: 8px;
+      color: #2b3850;
+      background: #fff;
+      font-size: 15px;
+    }
+
+    .calculator-keys button:hover { background: #edf2fb; }
+    .settings-options { display: flex; flex-wrap: wrap; gap: 10px; }
+    .wallpaper-choice {
+      width: 100px;
+      height: 70px;
+      border: 2px solid transparent;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #101c3a, #536dc0);
+    }
+
+    .wallpaper-choice[data-wallpaper="forest"] { background: linear-gradient(135deg, #12251d, #61906b); }
+    .wallpaper-choice[data-wallpaper="sunset"] { background: linear-gradient(135deg, #34214c, #d07b83); }
+    .wallpaper-choice[data-wallpaper="windows12"] {
+      background: url("windows12-wallpaper.png") center / cover no-repeat;
+    }
+    .wallpaper-choice.selected { border-color: #5484d3; }
+    .system-info { display: grid; grid-template-columns: 130px 1fr; gap: 12px; font-size: 12px; }
+    .system-info strong { color: #68748a; font-weight: 500; }
+    .drive-card {
+      max-width: 520px;
+      border: 1px solid #dfe4ec;
+      border-radius: 12px;
+      background: #fff;
+      padding: 18px;
+    }
+
+    .drive-heading { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .drive-icon { font-size: 30px; }
+    .drive-heading strong, .drive-heading span { display: block; }
+    .drive-heading strong { font-size: 13px; }
+    .drive-heading span { margin-top: 4px; color: #6b768b; font-size: 11px; }
+    .drive-progress { width: 100%; height: 9px; display: block; appearance: none; border: 0; border-radius: 8px; background: #e9edf4; }
+    .drive-progress::-webkit-progress-bar { border-radius: 8px; background: #e9edf4; }
+    .drive-progress::-webkit-progress-value { border-radius: 8px; background: #5b86ce; }
+    .drive-progress::-moz-progress-bar { border-radius: 8px; background: #5b86ce; }
+    .drive-space { display: flex; justify-content: space-between; gap: 10px; margin-top: 9px; color: #6b768b; font-size: 11px; }
+    .drive-open-button { margin-top: 12px; }
+    .drive-folder-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 18px 0; }
+    .drive-folder-heading { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; font-size: 15px; }
+    .drive-folder {
+      min-height: 82px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border: 1px solid #e1e6ef;
+      border-radius: 10px;
+      color: #33415b;
+      background: #fff;
+      padding: 12px;
+      text-align: left;
+    }
+
+    .drive-folder:hover { background: #f0f3f8; }
+    .drive-folder span { font-size: 26px; }
+    .drive-drop {
+      border: 2px dashed #cbd5e5;
+      border-radius: 12px;
+      background: #f8faff;
+      padding: 20px;
+      text-align: center;
+      transition: background .15s, border-color .15s;
+    }
+
+    .drive-drop.drag-over { border-color: #5b86ce; background: #edf3ff; }
+    .drive-drop p { margin: 0 0 12px; color: #64718a; font-size: 12px; }
+    .drive-file-list { margin: 14px 0 0; padding: 0; list-style: none; }
+    .drive-file-list li { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid #edf0f5; padding: 10px 4px; font-size: 12px; }
+    .drive-file-list li span:last-child { flex: 0 0 auto; color: #778197; }
+    .chrome-app { height: calc(100% + 40px); display: flex; flex-direction: column; margin: -20px; }
+    .chrome-app .app-toolbar { flex: 0 0 auto; margin: 0; }
+    .chrome-bookmarks { display: flex; flex-wrap: wrap; gap: 7px; border-bottom: 1px solid #e7eaf0; background: #fff; padding: 9px 14px; }
+    .chrome-bookmark { border: 0; border-radius: 7px; color: #39465e; background: transparent; padding: 6px 9px; font-size: 11px; }
+    .chrome-bookmark:hover { background: #edf1f7; }
+    a.chrome-bookmark, a.app-content-button { display: inline-flex; align-items: center; text-decoration: none; }
+    .chrome-note { flex: 0 0 auto; margin: 0; border-top: 1px solid #e7eaf0; color: #68748a; background: #fff; padding: 7px 12px; font-size: 10px; }
+    .browser-welcome { max-width: 540px; margin: 42px auto; text-align: center; }
+    .browser-welcome h3 { font-size: 24px; font-weight: 500; }
+    .browser-welcome p { color: #6b768b; font-size: 13px; line-height: 1.6; }
+    .browser-app { height: calc(100% + 40px); display: flex; flex-direction: column; margin: -20px; }
+    .browser-app .app-toolbar { flex: 0 0 auto; margin: 0; }
+    .browser-home { flex: 1; min-height: 0; display: grid; place-items: center; background: #fff; padding: 22px; }
+    .browser-home .browser-welcome { margin: 0; }
+
+    .desktop-toast {
+      position: absolute;
+      z-index: 50;
+      right: 18px;
+      bottom: 78px;
+      max-width: min(340px, calc(100vw - 36px));
+      border: 1px solid rgba(255,255,255,.7);
+      border-radius: 12px;
+      color: #26334b;
+      background: rgba(249, 251, 255, .94);
+      box-shadow: 0 12px 32px rgba(9, 20, 42, .2);
+      padding: 14px 16px;
+      font-size: 12px;
+      backdrop-filter: blur(20px);
+    }
+
+    @media (max-width: 760px) {
+      body { padding: 18px 14px; }
+      .page { width: min(100%, 520px); grid-template-columns: 1fr; border-radius: 22px; }
+      .story { min-height: 290px; padding: 27px 30px; }
+      .story-copy { margin-top: 42px; }
+      .story-copy .eyebrow { margin-bottom: 12px; }
+      .story-copy h1 { font-size: 42px; }
+      .story-copy > p:last-child, .story-foot { display: none; }
+      .form-side { padding: 35px 30px 38px; }
+      .taskbar-center { left: 8px; transform: none; }
+      .taskbar-search { display: none; }
+      .taskbar-tray { right: 6px; }
+      .taskbar-button { min-width: 37px; }
+      .app-window { top: 5%; height: min(600px, calc(100% - 14px)); }
+    }
+
+    @media (max-height: 760px) {
+      .desktop-icons {
+        grid-template-columns: repeat(2, 68px);
+        grid-template-rows: repeat(4, minmax(76px, auto));
+        grid-auto-flow: column;
+        width: 160px;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .start-menu { padding: 16px; }
+      .start-apps { grid-template-columns: repeat(3, 1fr); }
+      .taskbar-tray .tray-button:first-child { display: none; }
+      .tray-clock span { font-size: 9px; }
+      .app-window { width: calc(100vw - 16px); left: 8px; transform: none; }
+      .window-control { width: 38px; }
+      .window-content { padding: 14px; }
+      .app-toolbar { margin: -14px -14px 14px; }
+    }
+
+    @media (max-width: 380px) {
+      .form-side { padding-right: 22px; padding-left: 22px; }
+      .story { padding-right: 24px; padding-left: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="story" aria-labelledby="story-title">
+      <a class="brand" href="#" aria-label="Windows-style desktop demo">
+        <span class="brand-mark" aria-hidden="true">⊞</span>
+        <span>Desktop demo</span>
+      </a>
+      <div class="story-copy">
+        <p class="eyebrow">Your workspace</p>
+        <h1 id="story-title">A desktop<br>of your own.</h1>
+        <p>Sign in to explore a Windows-inspired desktop with useful apps, a Start menu, and a working taskbar.</p>
+      </div>
+      <footer class="story-foot">
+        <p class="quote">“A familiar desktop, ready for what’s next.”</p>
+        <p class="quote-by">A browser-based interactive demo.</p>
+      </footer>
+    </section>
+
+    <section class="form-side" aria-labelledby="form-title">
+      <div class="form-wrap">
+        <section class="view" id="login-view">
+          <header class="form-heading">
+            <h2 id="form-title">Sign in</h2>
+            <p>Choose an account type to continue.</p>
+          </header>
+
+          <div class="role-switch" aria-label="Account type">
+            <button class="role-button active" type="button" id="role-user">User</button>
+            <button class="role-button" type="button" id="role-admin">Administrator</button>
+          </div>
+
+          <form id="login-form" novalidate>
+            <div class="field">
+              <label for="login-account">Account</label>
+              <input id="login-account" name="account" type="text" autocomplete="username" placeholder="Full name or DOMAIN\username" required>
+            </div>
+            <div class="field">
+              <label for="login-password">Password</label>
+              <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+            </div>
+            <button class="submit" type="submit">Sign in</button>
+            <p class="message" id="login-message" role="status" aria-live="polite"></p>
+          </form>
+          <button class="secondary" type="button" id="user-create-user" style="margin-top:10px;width:100%">Create user</button>
+          <p class="demo-note" id="demo-note">Admin: ADMIN\administrator</p>
+        </section>
+
+        <section class="view" id="create-user-view" hidden>
+          <header class="form-heading">
+            <h2>Create user</h2>
+            <p>Accounts are saved in this browser on this device.</p>
+          </header>
+          <form id="create-user-form" novalidate>
+            <div class="field">
+              <label for="new-user-name">Full name</label>
+              <input id="new-user-name" name="name" type="text" autocomplete="name" required>
+            </div>
+            <div class="field">
+              <label for="new-user-account">Domain account</label>
+              <input id="new-user-account" name="account" type="text" autocomplete="off" placeholder="DOMAIN\user.name" required>
+            </div>
+            <div class="field">
+              <label for="new-user-password">Temporary password</label>
+              <input id="new-user-password" name="password" type="password" minlength="8" pattern="[A-Za-z0-9]{8,}" title="Enter at least 8 characters using letters or numbers" autocomplete="new-password" required>
+            </div>
+            <button class="submit" type="submit">Create user</button>
+            <button class="secondary" type="button" id="back-admin" style="margin-top:10px;width:100%">Back to administrator</button>
+            <p class="message" id="create-user-message" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <section class="view admin-wide" id="admin-view" hidden>
+          <header class="form-heading">
+            <h2>Administrator</h2>
+            <p>Manage users and workstation access.</p>
+          </header>
+
+          <div class="admin-card">
+            <div class="admin-account">
+              <span class="avatar">AD</span>
+              <div>
+                <p class="account-name">Administrator</p>
+                <p class="account-meta">ADMIN\administrator</p>
+              </div>
+            </div>
+            <div class="status-row">
+              <span>Workstation</span>
+              <strong id="workstation-status">Unlocked</strong>
+            </div>
+            <div class="user-list" id="user-list"></div>
+            <p class="message" id="admin-users-message" role="status" aria-live="polite"></p>
+            <button class="submit" type="button" id="open-create-user">Create user</button>
+            <div class="admin-actions">
+              <button class="secondary" type="button" id="lock-pc">Lock workstation</button>
+              <button class="submit" type="button" id="admin-signout">Sign out</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <section class="lock-screen" id="lock-screen" hidden aria-modal="true" role="dialog" aria-labelledby="lock-title">
+    <div class="lock-card">
+      <div class="avatar lock-avatar" id="lock-avatar">A</div>
+      <h2 id="lock-title">Workstation locked</h2>
+      <p id="lock-account">DOMAIN\alex.morgan</p>
+      <form id="unlock-form">
+        <label for="unlock-password">Password</label>
+        <input id="unlock-password" name="password" type="password" autocomplete="current-password" required>
+        <button class="submit" type="submit">Unlock</button>
+        <p class="message" id="unlock-message" role="status" aria-live="polite"></p>
+      </form>
+      <button class="secondary" type="button" id="lock-signout" hidden style="margin-top:10px;width:100%">Return to sign in</button>
+    </div>
+  </section>
+
+  <section class="desktop" id="desktop" hidden aria-label="Desktop">
+    <div class="desktop-icons">
+      <button class="desktop-icon" type="button" data-open-app="explorer"><span>📁</span>File Explorer</button>
+      <button class="desktop-icon" type="button" data-open-app="browser"><span>🌐</span>Browser</button>
+      <button class="desktop-icon" type="button" data-open-app="chrome"><span>🌐</span>Chrome</button>
+      <button class="desktop-icon" type="button" data-open-app="notes"><span>📝</span>Notepad</button>
+      <button class="desktop-icon" type="button" data-open-app="calculator"><span>🧮</span>Calculator</button>
+      <button class="desktop-icon" type="button" data-open-app="settings"><span>⚙️</span>Settings</button>
+      <button class="desktop-icon" type="button" data-open-app="pc"><span>💻</span>This PC</button>
+    </div>
+    <div class="desktop-caption">Windows-inspired desktop demo · runs in your browser</div>
+    <div class="window-layer" id="window-layer"></div>
+    <section class="start-menu" id="start-menu" hidden aria-label="Start menu">
+      <div class="start-menu-top">
+        <strong>Start</strong>
+        <button class="app-content-button" type="button" id="start-power">⏻ Sign out</button>
+      </div>
+      <label class="start-menu-search">
+        <input id="start-search" type="search" placeholder="Search apps" aria-label="Search apps">
+      </label>
+      <div class="start-apps" id="start-apps"></div>
+      <div class="start-menu-bottom">
+        <span id="start-user" style="font-size:12px;font-weight:650"></span>
+        <button class="app-content-button" type="button" id="start-lock">Lock</button>
+      </div>
+    </section>
+    <div class="desktop-toast" id="desktop-toast" hidden role="status" aria-live="polite"></div>
+    <div class="desktop-bar">
+      <div class="taskbar-center">
+        <button class="taskbar-button" type="button" id="start-button" aria-label="Open Start menu" title="Start">⊞</button>
+        <label class="taskbar-search"><span aria-hidden="true">⌕</span><input id="taskbar-search" type="search" placeholder="Search" aria-label="Search apps"></label>
+        <div id="taskbar-apps" style="display:flex;align-items:center;gap:4px"></div>
+      </div>
+      <div class="taskbar-tray">
+        <button class="tray-button" type="button" id="desktop-lock" title="Lock this session">⌑</button>
+        <button class="tray-button tray-clock" type="button" id="desktop-clock" title="Current time"><span id="clock-time"></span><span id="clock-date"></span></button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const loginView = document.querySelector("#login-view");
+    const createUserView = document.querySelector("#create-user-view");
+    const adminView = document.querySelector("#admin-view");
+    const loginForm = document.querySelector("#login-form");
+    const loginMessage = document.querySelector("#login-message");
+    const lockScreen = document.querySelector("#lock-screen");
+    const unlockForm = document.querySelector("#unlock-form");
+    const unlockMessage = document.querySelector("#unlock-message");
+    const desktop = document.querySelector("#desktop");
+    const windowLayer = document.querySelector("#window-layer");
+    const startMenu = document.querySelector("#start-menu");
+    const appCatalog = [
+      { id: "explorer", name: "File Explorer", icon: "📁" },
+      { id: "browser", name: "Browser", icon: "🌐" },
+      { id: "chrome", name: "Chrome", icon: "🌐" },
+      { id: "notes", name: "Notepad", icon: "📝" },
+      { id: "calculator", name: "Calculator", icon: "🧮" },
+      { id: "settings", name: "Settings", icon: "⚙️" },
+      { id: "pc", name: "This PC", icon: "💻" },
+      { id: "recycle", name: "Recycle Bin", icon: "🗑️" }
+    ];
+    const driveCapacityBytes = 3 * 1024 * 1024 * 1024;
+    const driveFolders = ["Program Files", "Program Files (x86)"];
+    const driveContents = new Map(driveFolders.map((folder) => [folder, []]));
+
+    const userStorageKey = "desktop-demo-users";
+    let userStorageError = "";
+    const users = loadUsers();
+    if (userStorageError) loginMessage.textContent = userStorageError;
+    let activeRole = "user";
+    let currentUser = null;
+    let unlockAttempts = 0;
+    let adminAttempts = 0;
+    let lockOrigin = "desktop";
+    let createOrigin = "login";
+    let lastCreatedAccount = "";
+    let topWindowIndex = 20;
+    let toastTimer;
+    const openWindows = new Map();
+
+    function loadUsers() {
+      try {
+        const saved = localStorage.getItem(userStorageKey);
+        if (!saved) return [];
+        const records = JSON.parse(saved);
+        if (!Array.isArray(records) || records.some((user) =>
+          !user || typeof user.name !== "string" || typeof user.account !== "string" ||
+          !/^[0-9a-f]{32}$/i.test(user.passwordSalt) || !/^[0-9a-f]{64}$/i.test(user.passwordHash) ||
+          !Number.isInteger(user.failedAttempts) || user.failedAttempts < 0 || typeof user.locked !== "boolean" ||
+          !["default", "forest", "sunset", "windows12"].includes(user.wallpaper)
+        )) {
+          throw new Error("Saved account data has an unexpected format.");
+        }
+        return records;
+      } catch (error) {
+        userStorageError = "Saved accounts could not be loaded from this browser.";
+        return [];
+      }
+    }
+
+    function persistUsers() {
+      localStorage.setItem(userStorageKey, JSON.stringify(users));
+    }
+
+    function bytesToHex(bytes) {
+      return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function hashPassword(password, saltHex) {
+      const salt = saltHex
+        ? Uint8Array.from(saltHex.match(/.{2}/g), (byte) => parseInt(byte, 16))
+        : crypto.getRandomValues(new Uint8Array(16));
+      const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
+      const derived = await crypto.subtle.deriveBits(
+        { name: "PBKDF2", salt, iterations: 150000, hash: "SHA-256" },
+        key,
+        256
+      );
+      return { salt: bytesToHex(salt), hash: bytesToHex(new Uint8Array(derived)) };
+    }
+
+    async function verifyPassword(user, password) {
+      if (user.passwordHash) {
+        const result = await hashPassword(password, user.passwordSalt);
+        return result.hash === user.passwordHash;
+      }
+      return password === user.password;
+    }
+
+    function showToast(message) {
+      const toast = document.querySelector("#desktop-toast");
+      toast.textContent = message;
+      toast.hidden = false;
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => { toast.hidden = true; }, 2800);
+    }
+
+    function enterDesktop(user) {
+      currentUser = user;
+      document.querySelector("#start-user").textContent = user.name;
+      document.querySelector("#lock-avatar").textContent = getInitials(user.name);
+      document.querySelector("#lock-account").textContent = user.account;
+      document.querySelector("#lock-signout").hidden = true;
+      document.querySelector(".page").hidden = true;
+      desktop.hidden = false;
+      document.querySelector("#desktop-lock").hidden = false;
+      document.querySelector("#desktop").dataset.wallpaper = user.wallpaper || "default";
+      document.querySelector("#start-menu").hidden = true;
+      updateClock();
+    }
+
+    function signOutDesktop() {
+      openWindows.forEach((entry) => entry.element.remove());
+      openWindows.clear();
+      renderTaskbarApps();
+      currentUser = null;
+      desktop.hidden = true;
+      lockScreen.hidden = true;
+      document.querySelector(".page").hidden = false;
+      loginForm.reset();
+      setRole("user");
+      showPanel("login");
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.querySelector("#clock-time").textContent = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      document.querySelector("#clock-date").textContent = now.toLocaleDateString([], { month: "short", day: "numeric" });
+    }
+
+    function renderStartApps(filter) {
+      const term = (filter || "").trim().toLowerCase();
+      const matches = appCatalog.filter((app) => app.name.toLowerCase().includes(term));
+      document.querySelector("#start-apps").innerHTML = matches.map((app) =>
+        `<button class="start-app" type="button" data-open-app="${app.id}"><span>${app.icon}</span>${app.name}</button>`
+      ).join("") || '<p style="grid-column:1/-1;color:#6b768b;font-size:12px">No apps found.</p>';
+    }
+
+    function renderTaskbarApps() {
+      const taskbar = document.querySelector("#taskbar-apps");
+      taskbar.innerHTML = appCatalog.filter((app) => openWindows.has(app.id)).map((app) =>
+        `<button class="taskbar-button running" type="button" data-task-app="${app.id}" aria-label="${app.name}" title="${app.name}">${app.icon}</button>`
+      ).join("");
+    }
+
+    function driveUsedBytes() {
+      return Array.from(driveContents.values()).flat().reduce((total, file) => total + file.size, 0);
+    }
+
+    function formatFileSize(bytes) {
+      if (bytes < 1024) return `${bytes} bytes`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+      return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+    }
+
+    function driveHomeContent() {
+      const used = driveUsedBytes();
+      const free = driveCapacityBytes - used;
+      const usedGb = used / (1024 * 1024 * 1024);
+      return `<h3 style="margin-top:0">Devices and drives</h3>
+        <section class="drive-card" aria-label="Local Disk C drive">
+          <div class="drive-heading"><span class="drive-icon" aria-hidden="true">💽</span><div><strong>Local Disk (C:)</strong><span>3.00 GB total capacity</span></div></div>
+          <progress class="drive-progress" max="3" value="${usedGb}" aria-label="${formatFileSize(used)} of 3 gigabytes used">${usedGb / 3 * 100}%</progress>
+          <div class="drive-space"><span>${formatFileSize(free)} free</span><span>${formatFileSize(used)} used</span></div>
+          <button class="app-content-button drive-open-button" type="button" data-drive-open>Open Local Disk (C:)</button>
+        </section>
+        <h3 style="margin:26px 0 14px">Device specifications</h3>
+        <div class="system-info"><strong>Device name</strong><span>DEMO-DESKTOP</span><strong>System</strong><span>Windows-inspired web simulation</span><strong>Processor</strong><span>Not connected to your device</span><strong>Memory</strong><span>Not available in this demo</span><strong>Storage</strong><span>Simulated Local Disk (C:) · 3 GB</span></div>
+        <p style="margin-top:24px;color:#6b768b;font-size:12px">This is a browser-only virtual drive. Imported file names and sizes are kept for this page session; files are not copied to your actual C: drive.</p>`;
+    }
+
+    function driveFolderContent(folder) {
+      const files = driveContents.get(folder) || [];
+      const fileList = files.length
+        ? `<ul class="drive-file-list">${files.map((file) => `<li><span>${escapeHtml(file.name)}</span><span>${formatFileSize(file.size)}</span></li>`).join("")}</ul>`
+        : '<p style="margin:16px 0;color:#778197;font-size:12px">This virtual folder is empty.</p>';
+      return `<div class="app-toolbar"><button class="app-content-button" type="button" data-drive-back>← This PC</button><span style="font-size:12px">Local Disk (C:) &gt; ${escapeHtml(folder)}</span></div>
+        <div class="drive-folder-heading"><span>📁</span><strong>${escapeHtml(folder)}</strong></div>
+        <div class="drive-drop" data-drive-drop data-drive-folder="${escapeHtml(folder)}">
+          <p>Drop downloaded files here to list them in this virtual folder.</p>
+          <input type="file" data-drive-file-input multiple hidden>
+          <button class="app-content-button" type="button" data-drive-choose>Choose files</button>
+        </div>
+        ${fileList}
+        <p style="margin-top:18px;color:#778197;font-size:11px">File names and sizes are shown for this page session only. No files are moved, installed, or saved to Windows.</p>`;
+    }
+
+    function driveFoldersContent() {
+      return `<div class="app-toolbar"><button class="app-content-button" type="button" data-drive-back>← This PC</button><span style="font-size:12px">Local Disk (C:)</span></div>
+        <h3 style="margin-top:0">Folders</h3>
+        <div class="drive-folder-grid">
+          <button class="drive-folder" type="button" data-drive-folder="Program Files"><span>📁</span>Program Files</button>
+          <button class="drive-folder" type="button" data-drive-folder="Program Files (x86)"><span>📁</span>Program Files (x86)</button>
+        </div>
+        <p style="color:#778197;font-size:11px">These are virtual folders in this demo, not folders on your actual C: drive.</p>`;
+    }
+
+    function addDriveFiles(fileList, folder, windowElement) {
+      const destination = driveContents.get(folder);
+      if (!destination) return;
+      let added = 0;
+      let rejected = 0;
+      Array.from(fileList).forEach((file) => {
+        if (driveUsedBytes() + file.size > driveCapacityBytes) {
+          rejected++;
+          return;
+        }
+        destination.push({ name: file.name, size: file.size });
+        added++;
+      });
+      windowElement.querySelector(".window-content").innerHTML = driveFolderContent(folder);
+      if (added && rejected) showToast(`${added} file(s) listed. Others would exceed the 3 GB virtual limit.`);
+      else if (added) showToast(`${added} file(s) listed in ${folder}.`);
+      else if (rejected) showToast("Those files exceed the 3 GB virtual drive limit.");
+    }
+
+    function appContent(id) {
+      if (id === "explorer") {
+        return `<div class="app-toolbar"><button class="app-content-button" type="button" data-folder="Back">←</button><span id="folder-path" style="font-size:12px">Home</span></div>
+          <div class="file-grid">
+            <button class="file-item" type="button" data-folder="Desktop"><span>🖥️</span>Desktop</button>
+            <button class="file-item" type="button" data-folder="Documents"><span>📄</span>Documents</button>
+            <button class="file-item" type="button" data-folder="Downloads"><span>⬇️</span>Downloads</button>
+            <button class="file-item" type="button" data-folder="Pictures"><span>🖼️</span>Pictures</button>
+            <button class="file-item" type="button" data-folder="Music"><span>🎵</span>Music</button>
+            <button class="file-item" type="button" data-folder="Recycle Bin"><span>🗑️</span>Recycle Bin</button>
+          </div><p style="margin-top:22px;color:#778197;font-size:11px">This is a simulated file space. It does not access files on your PC.</p>`;
+      }
+      if (id === "browser") {
+        return `<div class="browser-app"><form class="app-toolbar" data-browser-form><input name="address" type="text" placeholder="Search Google or enter a website address" aria-label="Search Google or enter a website address"><button class="app-content-button" type="submit">Go</button><a class="app-content-button" data-browser-new-tab href="https://www.google.com" target="_blank" rel="noopener noreferrer">Open website</a></form>
+          <div class="browser-home"><div class="browser-welcome"><div style="font-size:42px">🌐</div><h3>Web browser</h3><p data-browser-status role="status" aria-live="polite">Search for something or enter a website address, then choose Go. Websites open in a new tab.</p></div></div></div>`;
+      }
+      if (id === "chrome") {
+        return `<div class="chrome-app"><form class="app-toolbar" data-chrome-form><input name="address" type="text" placeholder="Search Google or enter a website address" aria-label="Chrome address or search"><button class="app-content-button" type="submit">Go</button><a class="app-content-button" data-chrome-new-tab href="https://www.google.com" target="_blank" rel="noopener noreferrer">Open in new tab</a></form>
+          <nav class="chrome-bookmarks" aria-label="Popular websites">
+            <a class="chrome-bookmark" data-chrome-url="https://www.google.com" href="https://www.google.com" target="_blank" rel="noopener noreferrer">Google</a>
+            <a class="chrome-bookmark" data-chrome-url="https://www.youtube.com" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer">YouTube</a>
+            <a class="chrome-bookmark" data-chrome-url="https://www.wikipedia.org" href="https://www.wikipedia.org" target="_blank" rel="noopener noreferrer">Wikipedia</a>
+            <a class="chrome-bookmark" data-chrome-url="https://www.gmail.com" href="https://www.gmail.com" target="_blank" rel="noopener noreferrer">Gmail</a>
+          </nav>
+          <div class="browser-home"><div class="browser-welcome"><div style="font-size:42px">🌐</div><h3>Chrome</h3><p data-browser-status role="status" aria-live="polite">Search the web or choose a website from the bookmarks above.</p></div></div>
+          <p class="chrome-note">Websites open in a normal browser tab, avoiding embedded-page errors.</p></div>`;
+      }
+      if (id === "notes") {
+        return `<textarea class="notes-area" data-notes aria-label="Notepad" placeholder="Start typing. Your note is saved in this browser on this device..."></textarea>`;
+      }
+      if (id === "calculator") {
+        return `<div class="calculator"><output class="calculator-display" data-calculator-display aria-live="polite">0</output>
+          <div class="calculator-keys">
+            <button type="button" data-calc="clear">C</button><button type="button" data-calc="back">⌫</button><button type="button" data-calc="operator" data-value="/">÷</button><button type="button" data-calc="operator" data-value="*">×</button>
+            <button type="button" data-calc="digit" data-value="7">7</button><button type="button" data-calc="digit" data-value="8">8</button><button type="button" data-calc="digit" data-value="9">9</button><button type="button" data-calc="operator" data-value="-">−</button>
+            <button type="button" data-calc="digit" data-value="4">4</button><button type="button" data-calc="digit" data-value="5">5</button><button type="button" data-calc="digit" data-value="6">6</button><button type="button" data-calc="operator" data-value="+">+</button>
+            <button type="button" data-calc="digit" data-value="1">1</button><button type="button" data-calc="digit" data-value="2">2</button><button type="button" data-calc="digit" data-value="3">3</button><button type="button" data-calc="equals" style="grid-row:span 2;height:auto;background:#e8eef9">=</button>
+            <button type="button" data-calc="digit" data-value="0" style="grid-column:span 2">0</button><button type="button" data-calc="decimal">.</button>
+          </div></div>`;
+      }
+      if (id === "settings") {
+        return `<h3 style="margin-top:0">Personalization</h3><p style="color:#6b768b;font-size:12px">Choose a desktop wallpaper for this session.</p>
+          <div class="settings-options"><button class="wallpaper-choice" type="button" data-wallpaper="default" aria-label="Blue wallpaper"></button><button class="wallpaper-choice" type="button" data-wallpaper="forest" aria-label="Forest wallpaper"></button><button class="wallpaper-choice" type="button" data-wallpaper="sunset" aria-label="Sunset wallpaper"></button><button class="wallpaper-choice" type="button" data-wallpaper="windows12" aria-label="Windows 12 logo wallpaper"></button></div>
+          <h3 style="margin-top:30px">About this experience</h3><p style="color:#6b768b;font-size:12px;line-height:1.7">A browser-based desktop demonstration. Settings here only affect this page; they do not change Windows settings on your computer.</p>`;
+      }
+      if (id === "pc") {
+        return driveHomeContent();
+      }
+      return `<h3 style="margin-top:0">Recycle Bin</h3><p style="color:#6b768b;font-size:12px">The recycle bin is empty.</p><p style="color:#6b768b;font-size:12px">This virtual desktop does not manage files on your PC.</p>`;
+    }
+
+    function openApp(id) {
+      const app = appCatalog.find((item) => item.id === id);
+      if (!app) return;
+      startMenu.hidden = true;
+      const existing = openWindows.get(id);
+      if (existing) {
+        existing.element.hidden = false;
+        existing.element.style.zIndex = ++topWindowIndex;
+        renderTaskbarApps();
+        return;
+      }
+
+      const element = document.createElement("section");
+      element.className = "app-window";
+      element.dataset.app = id;
+      element.style.zIndex = ++topWindowIndex;
+      element.innerHTML = `<header class="window-titlebar"><div class="window-title"><span>${app.icon}</span>${app.name}</div>
+        <div class="window-controls"><button class="window-control" type="button" data-window-action="minimize" aria-label="Minimize">−</button><button class="window-control" type="button" data-window-action="maximize" aria-label="Maximize">□</button><button class="window-control close" type="button" data-window-action="close" aria-label="Close">×</button></div></header>
+        <div class="window-content">${appContent(id)}</div>`;
+      windowLayer.appendChild(element);
+      openWindows.set(id, { element: element });
+      renderTaskbarApps();
+      initializeApp(id, element);
+      element.addEventListener("pointerdown", () => { element.style.zIndex = ++topWindowIndex; });
+      makeWindowDraggable(element);
+    }
+
+    function initializeApp(id, element) {
+      if (id === "notes") {
+        const area = element.querySelector("[data-notes]");
+        try {
+          area.value = localStorage.getItem("desktop-demo-note") || "";
+        } catch (error) {
+          showToast("Notes storage is unavailable in this browser.");
+        }
+        area.addEventListener("input", () => {
+          try {
+            localStorage.setItem("desktop-demo-note", area.value);
+          } catch (error) {
+            showToast("Could not save this note in browser storage.");
+          }
+        });
+      }
+      if (id === "browser" || id === "chrome") {
+        element.querySelector("[data-browser-form] input, [data-chrome-form] input").focus();
+      }
+      if (id === "settings") {
+        element.querySelectorAll("[data-wallpaper]").forEach((button) => {
+          button.classList.toggle("selected", button.dataset.wallpaper === (desktop.dataset.wallpaper || "default"));
+          button.addEventListener("click", (event) => {
+            event.stopPropagation();
+            const previousWallpaper = currentUser.wallpaper || desktop.dataset.wallpaper || "default";
+            desktop.dataset.wallpaper = button.dataset.wallpaper;
+            currentUser.wallpaper = button.dataset.wallpaper;
+            element.querySelectorAll("[data-wallpaper]").forEach((choice) => choice.classList.toggle("selected", choice === button));
+            try {
+              persistUsers();
+            } catch (error) {
+              currentUser.wallpaper = previousWallpaper;
+              desktop.dataset.wallpaper = previousWallpaper;
+              element.querySelectorAll("[data-wallpaper]").forEach((choice) =>
+                choice.classList.toggle("selected", choice.dataset.wallpaper === previousWallpaper)
+              );
+              showToast("Could not save this wallpaper preference in browser storage.");
+            }
+          });
+        });
+      }
+    }
+
+    function makeWindowDraggable(element) {
+      const titlebar = element.querySelector(".window-titlebar");
+      titlebar.addEventListener("pointerdown", (event) => {
+        if (event.target.closest(".window-controls") || element.classList.contains("maximized")) return;
+        const rect = element.getBoundingClientRect();
+        const layerRect = windowLayer.getBoundingClientRect();
+        const offsetX = event.clientX - rect.left;
+        const offsetY = event.clientY - rect.top;
+        element.style.left = `${rect.left - layerRect.left}px`;
+        element.style.top = `${rect.top - layerRect.top}px`;
+        element.style.transform = "none";
+        titlebar.setPointerCapture(event.pointerId);
+        const move = (moveEvent) => {
+          const maxLeft = Math.max(0, layerRect.width - element.offsetWidth);
+          const maxTop = Math.max(0, layerRect.height - 44);
+          element.style.left = `${Math.max(0, Math.min(maxLeft, moveEvent.clientX - layerRect.left - offsetX))}px`;
+          element.style.top = `${Math.max(0, Math.min(maxTop, moveEvent.clientY - layerRect.top - offsetY))}px`;
+        };
+        const stop = () => {
+          titlebar.removeEventListener("pointermove", move);
+          titlebar.removeEventListener("pointerup", stop);
+          titlebar.removeEventListener("pointercancel", stop);
+        };
+        titlebar.addEventListener("pointermove", move);
+        titlebar.addEventListener("pointerup", stop);
+        titlebar.addEventListener("pointercancel", stop);
+      });
+    }
+
+    function showPanel(panel) {
+      loginView.hidden = panel !== "login";
+      createUserView.hidden = panel !== "create";
+      adminView.hidden = panel !== "admin";
+    }
+
+    function setRole(role) {
+      activeRole = role;
+      document.querySelector("#role-user").classList.toggle("active", role === "user");
+      document.querySelector("#role-admin").classList.toggle("active", role === "admin");
+      adminAttempts = 0;
+      loginMessage.textContent = userStorageError;
+      document.querySelector("#login-account").value = role === "admin" ? "ADMIN\\administrator" : "";
+      document.querySelector("#login-password").value = "";
+      document.querySelector("#user-create-user").hidden = role !== "user";
+      document.querySelector("#demo-note").textContent =
+        role === "admin"
+          ? "Demo admin: ADMIN\\administrator / windowsetting990@"
+          : "Sign in with the user's full name or domain account.";
+    }
+
+    function getInitials(name) {
+      return name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0].toUpperCase()).join("") || "U";
+    }
+
+    function escapeHtml(value) {
+      const element = document.createElement("span");
+      element.textContent = value;
+      return element.innerHTML;
+    }
+
+    function renderUsers() {
+      const list = document.querySelector("#user-list");
+      if (!users.length) {
+        list.innerHTML = '<div class="user-row"><div><strong>No users</strong><span>Create a user account first</span></div></div>';
+        return;
+      }
+      list.innerHTML = users.map((user) => `
+        <div class="user-row">
+          <div>
+            <strong>${escapeHtml(user.name)}</strong>
+            <span>${escapeHtml(user.account)} • ${user.locked ? "Locked" : "Active"} • ${user.failedAttempts} failed attempts</span>
+          </div>
+          ${user.locked
+            ? `<button class="mini-button" type="button" data-unlock="${escapeHtml(user.account)}">Unlock</button>`
+            : `<button class="mini-button" type="button" data-lock="${escapeHtml(user.account)}">Lock</button>`}
+        </div>
+      `).join("");
+    }
+
+    document.querySelector("#role-user").addEventListener("click", () => setRole("user"));
+    document.querySelector("#role-admin").addEventListener("click", () => setRole("admin"));
+
+    loginForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const account = loginForm.elements.account.value.trim();
+      const loginPassword = loginForm.elements.password.value;
+      loginMessage.classList.remove("success");
+
+      if (!account || !loginPassword) {
+        loginMessage.textContent = "Enter both account and password.";
+        return;
+      }
+
+      if (activeRole === "admin") {
+        if (account.toLowerCase() === "admin\\administrator" && loginPassword === "windowsetting990@") {
+          adminAttempts = 0;
+          loginMessage.textContent = "";
+          renderUsers();
+          showPanel("admin");
+        } else {
+          adminAttempts++;
+          if (adminAttempts >= 3) {
+            adminAttempts = 0;
+            loginMessage.textContent = "Incorrect administrator password. Try again.";
+          } else {
+            loginMessage.textContent = `Incorrect administrator password. ${3 - adminAttempts} attempts remaining.`;
+          }
+        }
+        return;
+      }
+
+      const accountMatch = users.find((item) => item.account.toLowerCase() === account.toLowerCase());
+      const nameMatches = users.filter((item) => item.name.toLowerCase() === account.toLowerCase());
+      const user = accountMatch || (nameMatches.length === 1 ? nameMatches[0] : null);
+      if (!user) {
+        loginMessage.textContent = nameMatches.length > 1
+          ? "More than one user has that name. Enter the domain account instead."
+          : "User not found. Enter the full name or domain account, or create the account first.";
+        return;
+      }
+      if (user.locked) {
+        loginMessage.textContent = "This user account is locked. Ask the administrator to unlock it.";
+        return;
+      }
+      let passwordMatches;
+      try {
+        passwordMatches = await verifyPassword(user, loginPassword);
+      } catch (error) {
+        loginMessage.textContent = "Password verification is unavailable in this browser.";
+        return;
+      }
+
+      if (!passwordMatches) {
+        const previousAttempts = user.failedAttempts;
+        const previousLocked = user.locked;
+        user.failedAttempts++;
+        if (user.failedAttempts >= 3) {
+          user.locked = true;
+          loginMessage.textContent = "Three incorrect attempts: user account locked.";
+        } else {
+          loginMessage.textContent = `Incorrect password. ${3 - user.failedAttempts} attempts remaining.`;
+        }
+        try {
+          persistUsers();
+          userStorageError = "";
+          renderUsers();
+        } catch (error) {
+          user.failedAttempts = previousAttempts;
+          user.locked = previousLocked;
+          loginMessage.textContent = "Could not save this sign-in attempt in browser storage.";
+        }
+        return;
+      }
+
+      const previousAttempts = user.failedAttempts;
+      user.failedAttempts = 0;
+      if (previousAttempts) {
+        try {
+          persistUsers();
+          userStorageError = "";
+        } catch (error) {
+          user.failedAttempts = previousAttempts;
+          loginMessage.textContent = "Could not update this account in browser storage.";
+          return;
+        }
+      }
+      loginMessage.textContent = "";
+      enterDesktop(user);
+    });
+
+    document.querySelector("#start-button").addEventListener("click", () => {
+      startMenu.hidden = !startMenu.hidden;
+      if (!startMenu.hidden) {
+        renderStartApps(document.querySelector("#start-search").value);
+        document.querySelector("#start-search").focus();
+      }
+    });
+
+    document.querySelector("#start-search").addEventListener("input", (event) => renderStartApps(event.currentTarget.value));
+    document.querySelector("#taskbar-search").addEventListener("focus", (event) => {
+      startMenu.hidden = false;
+      document.querySelector("#start-search").value = event.currentTarget.value;
+      renderStartApps(event.currentTarget.value);
+    });
+    document.querySelector("#taskbar-search").addEventListener("input", (event) => {
+      startMenu.hidden = false;
+      document.querySelector("#start-search").value = event.currentTarget.value;
+      renderStartApps(event.currentTarget.value);
+    });
+    document.querySelector("#start-apps").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-open-app]");
+      if (button) openApp(button.dataset.openApp);
+    });
+    document.querySelector("#desktop").addEventListener("click", (event) => {
+      const appButton = event.target.closest("[data-open-app]");
+      if (appButton) openApp(appButton.dataset.openApp);
+    });
+    document.querySelector("#taskbar-apps").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-task-app]");
+      if (!button) return;
+      const entry = openWindows.get(button.dataset.taskApp);
+      if (!entry) return;
+      const isVisible = !entry.element.hidden;
+      entry.element.hidden = isVisible;
+      if (!isVisible) entry.element.style.zIndex = ++topWindowIndex;
+    });
+    document.querySelector("#start-power").addEventListener("click", signOutDesktop);
+    document.querySelector("#start-lock").addEventListener("click", () => document.querySelector("#desktop-lock").click());
+    windowLayer.addEventListener("click", (event) => {
+      const control = event.target.closest("[data-window-action]");
+      if (control) {
+        const element = control.closest(".app-window");
+        const id = element.dataset.app;
+        if (control.dataset.windowAction === "close") {
+          element.remove();
+          openWindows.delete(id);
+          renderTaskbarApps();
+        } else if (control.dataset.windowAction === "minimize") {
+          element.hidden = true;
+        } else if (control.dataset.windowAction === "maximize") {
+          element.classList.toggle("maximized");
+        }
+        return;
+      }
+
+      const folder = event.target.closest("[data-folder]");
+      if (folder) {
+        const element = folder.closest(".app-window");
+        const name = folder.dataset.folder === "Back" ? "Home" : folder.dataset.folder;
+        element.querySelector("#folder-path").textContent = name;
+        if (name !== "Home") showToast(`${name} is an empty virtual folder.`);
+        return;
+      }
+
+      const driveOpen = event.target.closest("[data-drive-open]");
+      if (driveOpen) {
+        driveOpen.closest(".app-window").querySelector(".window-content").innerHTML = driveFoldersContent();
+        return;
+      }
+
+      const driveBack = event.target.closest("[data-drive-back]");
+      if (driveBack) {
+        driveBack.closest(".app-window").querySelector(".window-content").innerHTML = driveHomeContent();
+        return;
+      }
+
+      const driveFolder = event.target.closest("[data-drive-folder]");
+      if (driveFolder) {
+        driveFolder.closest(".app-window").querySelector(".window-content").innerHTML = driveFolderContent(driveFolder.dataset.driveFolder);
+        return;
+      }
+
+      const chooseDriveFiles = event.target.closest("[data-drive-choose]");
+      if (chooseDriveFiles) {
+        chooseDriveFiles.closest(".drive-drop").querySelector("[data-drive-file-input]").click();
+        return;
+      }
+
+      const chromeBookmark = event.target.closest("[data-chrome-url]");
+      if (chromeBookmark) {
+        const appWindow = chromeBookmark.closest(".app-window");
+        const addressInput = appWindow.querySelector("[data-chrome-form] input");
+        addressInput.value = chromeBookmark.dataset.chromeUrl;
+        appWindow.querySelector("[data-browser-status]").textContent =
+          `Opening ${new URL(chromeBookmark.href).hostname}. If a tab did not open, use the address bar and Go.`;
+      }
+
+      const wallpaper = event.target.closest("[data-wallpaper]");
+      if (wallpaper && wallpaper.closest(".app-window")) {
+        desktop.dataset.wallpaper = wallpaper.dataset.wallpaper;
+        wallpaper.closest(".app-window").querySelectorAll("[data-wallpaper]").forEach((choice) =>
+          choice.classList.toggle("selected", choice === wallpaper)
+        );
+        return;
+      }
+
+      const calcButton = event.target.closest("[data-calc]");
+      if (calcButton) handleCalculatorButton(calcButton);
+    });
+
+    windowLayer.addEventListener("change", (event) => {
+      const input = event.target.closest("[data-drive-file-input]");
+      if (!input || !input.files) return;
+      addDriveFiles(input.files, input.closest("[data-drive-drop]").dataset.driveFolder, input.closest(".app-window"));
+    });
+
+    windowLayer.addEventListener("dragover", (event) => {
+      const dropZone = event.target.closest("[data-drive-drop]");
+      if (!dropZone) return;
+      event.preventDefault();
+      dropZone.classList.add("drag-over");
+    });
+
+    windowLayer.addEventListener("dragleave", (event) => {
+      const dropZone = event.target.closest("[data-drive-drop]");
+      if (dropZone && !dropZone.contains(event.relatedTarget)) dropZone.classList.remove("drag-over");
+    });
+
+    windowLayer.addEventListener("drop", (event) => {
+      const dropZone = event.target.closest("[data-drive-drop]");
+      if (!dropZone) return;
+      event.preventDefault();
+      dropZone.classList.remove("drag-over");
+      if (event.dataTransfer && event.dataTransfer.files.length) {
+        addDriveFiles(event.dataTransfer.files, dropZone.dataset.driveFolder, dropZone.closest(".app-window"));
+      }
+    });
+
+    function handleCalculatorButton(button) {
+      const element = button.closest(".app-window");
+      const display = element.querySelector("[data-calculator-display]");
+      const state = element.calculatorState || (element.calculatorState = { value: "0", first: null, operation: null, replace: false });
+      const action = button.dataset.calc;
+      const value = button.dataset.value;
+
+      if (action === "clear") {
+        state.value = "0";
+        state.first = null;
+        state.operation = null;
+        state.replace = false;
+      } else if (action === "digit") {
+        state.value = state.replace || state.value === "0" ? value : state.value + value;
+        state.replace = false;
+      } else if (action === "decimal") {
+        if (state.replace) state.value = "0";
+        if (!state.value.includes(".")) state.value += ".";
+        state.replace = false;
+      } else if (action === "back") {
+        state.value = state.value.length > 1 ? state.value.slice(0, -1) : "0";
+      } else if (action === "operator") {
+        state.first = Number(state.value);
+        state.operation = value;
+        state.replace = true;
+      } else if (action === "equals" && state.operation && state.first !== null) {
+        const second = Number(state.value);
+        const result = state.operation === "+" ? state.first + second
+          : state.operation === "-" ? state.first - second
+            : state.operation === "*" ? state.first * second
+              : second === 0 ? NaN : state.first / second;
+        state.value = Number.isFinite(result) ? String(Number(result.toFixed(8))) : "Error";
+        state.first = null;
+        state.operation = null;
+        state.replace = true;
+      }
+      display.textContent = state.value;
+    }
+
+    windowLayer.addEventListener("submit", (event) => {
+      const form = event.target.closest("[data-browser-form], [data-chrome-form]");
+      if (!form) return;
+      event.preventDefault();
+      const input = form.elements.address.value.trim();
+      if (!input) return;
+
+      const browser = form.closest(".browser-app, .chrome-app");
+      if (!/^[A-Za-z][A-Za-z0-9+.-]*:/.test(input) && (/\s/.test(input) || !input.includes("."))) {
+        const searchUrl = `https://www.google.com/search?igu=1&q=${encodeURIComponent(input)}`;
+        const newTabLink = browser.querySelector("[data-browser-new-tab], [data-chrome-new-tab]");
+        newTabLink.href = searchUrl;
+        newTabLink.textContent = "Open Google results in new tab";
+        browser.querySelector("[data-browser-status]").textContent =
+          `Google results for “${input}” are ready. If a tab did not open, click Open Google results in new tab.`;
+        window.open(searchUrl, "_blank", "noopener,noreferrer");
+        return;
+      }
+
+      const address = /^[A-Za-z][A-Za-z0-9+.-]*:/.test(input) ? input : `https://${input}`;
+      let destination;
+      try {
+        destination = new URL(address);
+      } catch (error) {
+        showToast("Enter a valid website address or Google search.");
+        return;
+      }
+      if (destination.protocol !== "https:" && destination.protocol !== "http:") {
+        showToast("Only web addresses using http or https can be opened.");
+        return;
+      }
+      const newTabLink = browser.querySelector("[data-browser-new-tab], [data-chrome-new-tab]");
+      newTabLink.href = destination.href;
+      newTabLink.textContent = `Open ${destination.hostname} in new tab`;
+      browser.querySelector("[data-browser-status]").textContent =
+        `${destination.hostname} is ready to open. If a tab did not open, click Open ${destination.hostname} in new tab.`;
+      window.open(destination.href, "_blank", "noopener,noreferrer");
+    });
+
+    window.setInterval(updateClock, 30000);
+    renderStartApps("");
+
+    document.querySelector("#open-create-user").addEventListener("click", () => {
+      createOrigin = "admin";
+      document.querySelector("#back-admin").textContent = "Back to administrator";
+      showPanel("create");
+    });
+
+    document.querySelector("#user-create-user").addEventListener("click", () => {
+      createOrigin = "login";
+      document.querySelector("#back-admin").textContent = "Back to sign in";
+      showPanel("create");
+    });
+
+    document.querySelector("#back-admin").addEventListener("click", () => {
+      if (createOrigin === "admin") {
+        showPanel("admin");
+      } else {
+        showPanel("login");
+        if (lastCreatedAccount) document.querySelector("#login-account").value = lastCreatedAccount;
+      }
+    });
+
+    document.querySelector("#create-user-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      if (form.getAttribute("aria-busy") === "true") return;
+      const name = form.elements.name.value.trim();
+      const account = form.elements.account.value.trim();
+      const userPassword = form.elements.password.value;
+      const createMessage = document.querySelector("#create-user-message");
+      const submitButton = form.querySelector('button[type="submit"]');
+      const backButton = document.querySelector("#back-admin");
+      const accountValid = /^[A-Za-z0-9._-]+\\[A-Za-z0-9._-]+$/.test(account);
+      const passwordValid = /^[A-Za-z0-9]{8,}$/.test(userPassword);
+
+      if (!name || !accountValid || !passwordValid) {
+        createMessage.classList.remove("success");
+        createMessage.textContent = "Use a name, DOMAIN\\username, and a password of at least 8 letters or numbers.";
+        return;
+      }
+      if (users.some((user) => user.account.toLowerCase() === account.toLowerCase())) {
+        createMessage.classList.remove("success");
+        createMessage.textContent = "That domain account already exists.";
+        return;
+      }
+
+      form.setAttribute("aria-busy", "true");
+      submitButton.disabled = true;
+      backButton.disabled = true;
+      createMessage.classList.remove("success");
+      createMessage.textContent = "Creating and saving account…";
+
+      let passwordCredentials;
+      try {
+        passwordCredentials = await hashPassword(userPassword);
+      } catch (error) {
+        form.removeAttribute("aria-busy");
+        submitButton.disabled = false;
+        backButton.disabled = false;
+        createMessage.textContent = "Secure password storage is unavailable in this browser.";
+        return;
+      }
+
+      const user = {
+        name,
+        account,
+        passwordSalt: passwordCredentials.salt,
+        passwordHash: passwordCredentials.hash,
+        failedAttempts: 0,
+        locked: false,
+        wallpaper: "default"
+      };
+      users.push(user);
+      try {
+        persistUsers();
+        userStorageError = "";
+        lastCreatedAccount = account;
+      } catch (error) {
+        users.pop();
+        form.removeAttribute("aria-busy");
+        submitButton.disabled = false;
+        backButton.disabled = false;
+        createMessage.textContent = "Could not save this account in browser storage.";
+        return;
+      }
+      form.removeAttribute("aria-busy");
+      submitButton.disabled = false;
+      backButton.disabled = false;
+      createMessage.classList.add("success");
+      createMessage.textContent = "User created successfully.";
+      form.reset();
+      renderUsers();
+    });
+
+    document.querySelector("#user-list").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-unlock], [data-lock]");
+      if (!button) return;
+
+      const account = button.dataset.unlock || button.dataset.lock;
+      const user = users.find((item) => item.account === account);
+      if (!user) return;
+
+      const adminAccount = window.prompt("Administrator account:", "ADMIN\\administrator");
+      if (!adminAccount) return;
+      const adminPassword = window.prompt("Administrator password:");
+      if (adminAccount.toLowerCase() !== "admin\\administrator" || adminPassword !== "windowsetting990@") {
+        window.alert("Administrator credentials are required to lock or unlock a user.");
+        return;
+      }
+
+      const previousState = { locked: user.locked, failedAttempts: user.failedAttempts };
+      if (button.dataset.unlock) {
+        user.locked = false;
+        user.failedAttempts = 0;
+      } else {
+        user.locked = true;
+      }
+      try {
+        persistUsers();
+        userStorageError = "";
+        document.querySelector("#admin-users-message").textContent = "";
+      } catch (error) {
+        user.locked = previousState.locked;
+        user.failedAttempts = previousState.failedAttempts;
+        document.querySelector("#admin-users-message").textContent = "Could not save this account change in browser storage.";
+      }
+      renderUsers();
+    });
+
+    document.querySelector("#lock-pc").addEventListener("click", () => {
+      lockOrigin = "admin";
+      currentUser = { name: "Administrator", account: "ADMIN\\administrator", password: "windowsetting990@", failedAttempts: 0, locked: false };
+      unlockAttempts = 0;
+      document.querySelector("#lock-avatar").textContent = "AD";
+      document.querySelector("#lock-account").textContent = currentUser.account;
+      document.querySelector("#unlock-password").value = "";
+      unlockForm.hidden = false;
+      document.querySelector("#lock-signout").hidden = true;
+      unlockMessage.textContent = "";
+      lockScreen.hidden = false;
+    });
+
+    document.querySelector("#desktop-lock").addEventListener("click", () => {
+      if (!currentUser) return;
+      lockOrigin = "desktop";
+      unlockAttempts = 0;
+      document.querySelector("#unlock-password").value = "";
+      unlockForm.hidden = false;
+      document.querySelector("#lock-signout").hidden = true;
+      unlockMessage.textContent = "";
+      startMenu.hidden = true;
+      desktop.hidden = true;
+      lockScreen.hidden = false;
+    });
+
+    unlockForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!currentUser) return;
+      const enteredPassword = unlockForm.elements.password.value;
+      let passwordMatches;
+      try {
+        passwordMatches = await verifyPassword(currentUser, enteredPassword);
+      } catch (error) {
+        unlockMessage.textContent = "Password verification is unavailable in this browser.";
+        return;
+      }
+      if (!passwordMatches) {
+        unlockAttempts++;
+        if (unlockAttempts >= 3) {
+          if (lockOrigin === "desktop") {
+            currentUser.locked = true;
+            unlockForm.hidden = true;
+            document.querySelector("#lock-signout").hidden = false;
+            unlockMessage.textContent = "Three incorrect attempts: user account locked.";
+            renderUsers();
+            try {
+              persistUsers();
+            } catch (error) {
+              unlockMessage.textContent = "Could not save this account lock in browser storage.";
+            }
+          } else {
+            unlockAttempts = 0;
+            unlockForm.hidden = false;
+            unlockMessage.textContent = "Incorrect password. Try the administrator password again.";
+          }
+        } else {
+          unlockMessage.textContent = `Incorrect password. ${3 - unlockAttempts} attempts remaining.`;
+        }
+        return;
+      }
+
+      unlockAttempts = 0;
+      const previousAttempts = currentUser.failedAttempts;
+      const previousLocked = currentUser.locked;
+      currentUser.failedAttempts = 0;
+      currentUser.locked = false;
+      if (currentUser.passwordHash) {
+        try {
+          persistUsers();
+        } catch (error) {
+          currentUser.failedAttempts = previousAttempts;
+          currentUser.locked = previousLocked;
+          unlockMessage.textContent = "Could not update this account in browser storage.";
+          return;
+        }
+      }
+      unlockForm.hidden = false;
+      lockScreen.hidden = true;
+      desktop.hidden = lockOrigin === "admin";
+      document.querySelector("#workstation-status").textContent = "Unlocked";
+    });
+
+    document.querySelector("#lock-signout").addEventListener("click", signOutDesktop);
+    document.querySelector("#admin-signout").addEventListener("click", () => {
+      loginForm.reset();
+      setRole("admin");
+      showPanel("login");
+    });
+  </script>
+</body>
+</html>
