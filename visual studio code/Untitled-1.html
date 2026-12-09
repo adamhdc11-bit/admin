@@ -1029,8 +1029,15 @@
     .browser-welcome p { color: #6b768b; font-size: 13px; line-height: 1.6; }
     .browser-app { height: calc(100% + 40px); display: flex; flex-direction: column; margin: -20px; }
     .browser-app .app-toolbar { flex: 0 0 auto; margin: 0; }
-    .browser-home { flex: 1; min-height: 0; display: grid; place-items: center; background: #fff; padding: 22px; }
+    .browser-bookmarks { display: flex; flex-wrap: wrap; gap: 7px; border-bottom: 1px solid #e7eaf0; background: #fff; padding: 9px 14px; }
+    .browser-bookmark { border: 0; border-radius: 7px; color: #39465e; background: transparent; padding: 6px 9px; font-size: 11px; }
+    .browser-bookmark:hover { background: #edf1f7; }
+    .browser-stage { position: relative; flex: 1; min-height: 0; background: #fff; }
+    .browser-home { position: absolute; inset: 0; display: grid; place-items: center; padding: 22px; }
     .browser-home .browser-welcome { margin: 0; }
+    .browser-frame { width: 100%; height: 100%; border: 0; background: #fff; }
+    .browser-note { flex: 0 0 auto; margin: 0; border-top: 1px solid #e7eaf0; color: #68748a; background: #fff; padding: 7px 12px; font-size: 10px; }
+    .browser-note a { color: #355f9c; }
 
     .desktop-toast {
       position: absolute;
@@ -1478,19 +1485,25 @@
           </div><p style="margin-top:22px;color:#778197;font-size:11px">This is a simulated file space. It does not access files on your PC.</p>`;
       }
       if (id === "browser") {
-        return `<div class="browser-app"><form class="app-toolbar" data-browser-form><input name="address" type="text" placeholder="Search Google or enter a website address" aria-label="Search Google or enter a website address"><button class="app-content-button" type="submit">Go</button><a class="app-content-button" data-browser-new-tab href="https://www.google.com" target="_blank" rel="noopener noreferrer">Open website</a></form>
-          <div class="browser-home"><div class="browser-welcome"><div style="font-size:42px">🌐</div><h3>Web browser</h3><p data-browser-status role="status" aria-live="polite">Search for something or enter a website address, then choose Go. Websites open in a new tab.</p></div></div></div>`;
+        return `<div class="browser-app"><form class="app-toolbar" data-browser-form><input name="address" type="text" placeholder="Search Google or enter a website address" aria-label="Search Google or enter a website address"><button class="app-content-button" type="submit">Go</button></form>
+          <nav class="browser-bookmarks" aria-label="Popular websites">
+            <a class="browser-bookmark" data-web-url="https://www.google.com" href="https://www.google.com" target="_blank" rel="noopener noreferrer">Google</a>
+            <a class="browser-bookmark" data-web-url="https://www.youtube.com" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer">YouTube</a>
+            <a class="browser-bookmark" data-web-url="https://www.gmail.com" href="https://www.gmail.com" target="_blank" rel="noopener noreferrer">Gmail</a>
+          </nav>
+          <div class="browser-stage"><div class="browser-home"><div class="browser-welcome"><div style="font-size:42px">🌐</div><h3>Web browser</h3><p>Search the web or choose Google, Gmail, or YouTube above.</p></div></div><iframe class="browser-frame" data-browser-frame title="Web page" hidden></iframe></div>
+          <p class="browser-note"><span data-browser-status role="status" aria-live="polite">Some sites block in-app viewing. If a page is blank, use the link to open it in a new tab.</span> <a data-browser-new-tab href="https://www.google.com" target="_blank" rel="noopener noreferrer">Open website in a new tab</a>.</p></div>`;
       }
       if (id === "chrome") {
-        return `<div class="chrome-app"><form class="app-toolbar" data-chrome-form><input name="address" type="text" placeholder="Search Google or enter a website address" aria-label="Chrome address or search"><button class="app-content-button" type="submit">Go</button><a class="app-content-button" data-chrome-new-tab href="https://www.google.com" target="_blank" rel="noopener noreferrer">Open in new tab</a></form>
+        return `<div class="chrome-app"><form class="app-toolbar" data-chrome-form><input name="address" type="text" placeholder="Search Google or enter a website address" aria-label="Chrome address or search"><button class="app-content-button" type="submit">Go</button></form>
           <nav class="chrome-bookmarks" aria-label="Popular websites">
-            <a class="chrome-bookmark" data-chrome-url="https://www.google.com" href="https://www.google.com" target="_blank" rel="noopener noreferrer">Google</a>
-            <a class="chrome-bookmark" data-chrome-url="https://www.youtube.com" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer">YouTube</a>
-            <a class="chrome-bookmark" data-chrome-url="https://www.wikipedia.org" href="https://www.wikipedia.org" target="_blank" rel="noopener noreferrer">Wikipedia</a>
-            <a class="chrome-bookmark" data-chrome-url="https://www.gmail.com" href="https://www.gmail.com" target="_blank" rel="noopener noreferrer">Gmail</a>
+            <a class="chrome-bookmark" data-web-url="https://www.google.com" href="https://www.google.com" target="_blank" rel="noopener noreferrer">Google</a>
+            <a class="chrome-bookmark" data-web-url="https://www.youtube.com" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer">YouTube</a>
+            <a class="chrome-bookmark" data-web-url="https://www.wikipedia.org" href="https://www.wikipedia.org" target="_blank" rel="noopener noreferrer">Wikipedia</a>
+            <a class="chrome-bookmark" data-web-url="https://www.gmail.com" href="https://www.gmail.com" target="_blank" rel="noopener noreferrer">Gmail</a>
           </nav>
-          <div class="browser-home"><div class="browser-welcome"><div style="font-size:42px">🌐</div><h3>Chrome</h3><p data-browser-status role="status" aria-live="polite">Search the web or choose a website from the bookmarks above.</p></div></div>
-          <p class="chrome-note">Websites open in a normal browser tab, avoiding embedded-page errors.</p></div>`;
+          <div class="browser-stage"><div class="browser-home"><div class="browser-welcome"><div style="font-size:42px">🌐</div><h3>Chrome</h3><p>Search the web or choose a website from the bookmarks above.</p></div></div><iframe class="browser-frame" data-browser-frame title="Web page" hidden></iframe></div>
+          <p class="chrome-note"><span data-browser-status role="status" aria-live="polite">Some sites block in-app viewing. If a page is blank, use the link to open it in a new tab.</span> <a data-browser-new-tab href="https://www.google.com" target="_blank" rel="noopener noreferrer">Open website in a new tab</a>.</p></div>`;
       }
       if (id === "notes") {
         return `<textarea class="notes-area" data-notes aria-label="Notepad" placeholder="Start typing. Your note is saved in this browser on this device..."></textarea>`;
@@ -1844,13 +1857,12 @@
         return;
       }
 
-      const chromeBookmark = event.target.closest("[data-chrome-url]");
-      if (chromeBookmark) {
-        const appWindow = chromeBookmark.closest(".app-window");
-        const addressInput = appWindow.querySelector("[data-chrome-form] input");
-        addressInput.value = chromeBookmark.dataset.chromeUrl;
-        appWindow.querySelector("[data-browser-status]").textContent =
-          `Opening ${new URL(chromeBookmark.href).hostname}. If a tab did not open, use the address bar and Go.`;
+      const webBookmark = event.target.closest("[data-web-url]");
+      if (webBookmark) {
+        event.preventDefault();
+        const browser = webBookmark.closest(".browser-app, .chrome-app");
+        browser.querySelector(".app-toolbar input").value = webBookmark.dataset.webUrl;
+        navigateEmbeddedBrowser(browser, webBookmark.dataset.webUrl);
       }
 
       const wallpaper = event.target.closest("[data-wallpaper]");
@@ -1943,12 +1955,7 @@
       const browser = form.closest(".browser-app, .chrome-app");
       if (!/^[A-Za-z][A-Za-z0-9+.-]*:/.test(input) && (/\s/.test(input) || !input.includes("."))) {
         const searchUrl = `https://www.google.com/search?igu=1&q=${encodeURIComponent(input)}`;
-        const newTabLink = browser.querySelector("[data-browser-new-tab], [data-chrome-new-tab]");
-        newTabLink.href = searchUrl;
-        newTabLink.textContent = "Open Google results in new tab";
-        browser.querySelector("[data-browser-status]").textContent =
-          `Google results for “${input}” are ready. If a tab did not open, click Open Google results in new tab.`;
-        window.open(searchUrl, "_blank", "noopener,noreferrer");
+        navigateEmbeddedBrowser(browser, searchUrl, `Google results for “${input}”`);
         return;
       }
 
@@ -1964,13 +1971,18 @@
         showToast("Only web addresses using http or https can be opened.");
         return;
       }
-      const newTabLink = browser.querySelector("[data-browser-new-tab], [data-chrome-new-tab]");
-      newTabLink.href = destination.href;
-      newTabLink.textContent = `Open ${destination.hostname} in new tab`;
-      browser.querySelector("[data-browser-status]").textContent =
-        `${destination.hostname} is ready to open. If a tab did not open, click Open ${destination.hostname} in new tab.`;
-      window.open(destination.href, "_blank", "noopener,noreferrer");
+      navigateEmbeddedBrowser(browser, destination.href);
     });
+
+    function navigateEmbeddedBrowser(browser, url, label) {
+      const destination = new URL(url);
+      browser.querySelector("[data-browser-frame]").src = destination.href;
+      browser.querySelector("[data-browser-frame]").hidden = false;
+      browser.querySelector(".browser-home").hidden = true;
+      browser.querySelector("[data-browser-new-tab]").href = destination.href;
+      browser.querySelector("[data-browser-status]").textContent =
+        `Loading ${label || destination.hostname} inside this window. If the page is blank, use the link below to open it in a new tab.`;
+    }
 
     window.setInterval(updateClock, 30000);
     renderStartApps("");
